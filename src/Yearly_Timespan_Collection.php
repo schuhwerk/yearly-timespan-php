@@ -128,7 +128,7 @@ class Yearly_Timespan_Collection extends \Timespan\Collection {
 	 */
 	public function get() {
 		if ( 0 === $this->selected_year ) {
-			throw new Exception( 'Select a Year with the select() function first!' );
+			throw new \LogicException( 'Select a Year with the select() function first!' );
 		}
 		return $this[ $this->selected_span ]->cast_to_year( $this->selected_year );
 	}
@@ -142,26 +142,22 @@ class Yearly_Timespan_Collection extends \Timespan\Collection {
 	 * @return \Timespan\Collection
 	 */
 	public function make_all_timespans_between( Timespan $search_span, ?DateTimeInterface $selected = null ) {
-		$output_spans       = [];
-		$more               = true;
-		$start_year_iterate = clone $search_span->start;
-		while ( $more ) {
+		$output_spans = [];
+		// A span cast to year Y starts in Y and ends in Y or Y + 1: no other year can overlap.
+		$last_year = (int) $search_span->end->format( 'Y' );
+		for ( $year = (int) $search_span->start->format( 'Y' ) - 1; $year <= $last_year; $year++ ) {
 			/**
 			 * @var Yearly_Timespan $span
 			 */
-			foreach ( $this as $key => $span ) {
-				$new_span = $span->cast_to_year( $start_year_iterate );
+			foreach ( $this as $span ) {
+				$new_span = $span->cast_to_year( $year );
 				if ( $new_span->overlaps( $search_span ) ) {
 					if ( $selected && $new_span->contains( $selected ) ) {
 						$new_span->selected = true;
 					}
 					$output_spans[] = $new_span;
-					// $more = true;
-				} elseif ( $new_span->start > $search_span->end ) {
-					$more = false;
 				}
 			}
-			$start_year_iterate->modify( '+1 year' );
 		}
 		$coll = new Collection( $output_spans );
 		return $coll->sort();
@@ -174,9 +170,12 @@ class Yearly_Timespan_Collection extends \Timespan\Collection {
 	 *
 	 * @todo: remove empty?
 	 *
-	 * @return void
+	 * @return \Timespan\Collection
 	 */
 	public function group_timespans_by_collection( \Timespan\Collection $timespans ) {
+		if ( $timespans->isEmpty() ) {
+			return new Collection();
+		}
 
 		/**
 		 * Make a timespan that spans all timespans in the collection.
@@ -189,11 +188,7 @@ class Yearly_Timespan_Collection extends \Timespan\Collection {
 		$min_max = new \Timespan\Timespan( clone $start, clone $end );
 		$all_ts_between = $this->make_all_timespans_between( $min_max );
 
-		$remove = array();
-		/**
-		 * @see https://stackoverflow.com/questions/1949259/how-do-you-remove-an-array-element-in-a-foreach-loop
-		 */
-		foreach ( $all_ts_between as $result_key => &$result ) {
+		foreach ( $all_ts_between as $result ) {
 			/**
 			 * @var \Timespan\Timespan $result
 			 */

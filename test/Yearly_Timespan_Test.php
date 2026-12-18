@@ -25,6 +25,17 @@ class Yearly_Timespan_Test extends TestCase {
 		$this->assertEquals(1,1);
 	}
 
+	public function test_to_query() {
+		$span = new Named_Timespan( new DateTime( '2015-02-02' ), new DateTime( '2015-07-06' ) );
+		$this->assertEquals( "s <= '2015-07-06' AND t.e >= '2015-02-02'", $span->to_query( 's', 't.e' ) );
+		$this->assertEquals( "s <= '2016-01-02' AND e >= '2016-01-01'", $span->to_query( 's', 'e', new DateTime( '2016-01-01' ), new DateTime( '2016-01-02' ) ) );
+	}
+
+	public function test_to_query_rejects_unsafe_column() {
+		$this->expectException( \InvalidArgumentException::class );
+		( new Named_Timespan( new DateTime(), new DateTime() ) )->to_query( "s' OR 1=1 --", 'e' );
+	}
+
 	public function test_cast_to_year_int(){
 		$yts = $this->make_yearly_timespan();
 		$ts  = $yts->cast_to_year( 2018 );

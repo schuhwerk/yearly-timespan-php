@@ -47,6 +47,22 @@ class Yearly_Timespan_Collection_Test extends TestCase {
 
 	}
 
+	public function test_make_all_timespans_between_includes_span_over_year_end() {
+		$timespan = new Timespan( new DateTime( '2015-02-02' ), new DateTime( '2015-12-31' ) );
+		$results  = $this->make_collection()->filter( 'Semester' )->make_all_timespans_between( $timespan );
+		$starts   = array_map( fn( $span ) => $span->start->format( 'Y-m-d' ), array_values( (array) $results ) );
+		$this->assertEquals( [ '2014-07-15', '2015-02-05', '2015-07-15' ], $starts );
+	}
+
+	public function test_make_all_timespans_between_empty_collection() {
+		$timespan = new Timespan( new DateTime( '2015-02-02' ), new DateTime( '9999-02-02' ) );
+		$this->assertCount( 0, ( new Yearly_Timespan_Collection() )->make_all_timespans_between( $timespan ) );
+	}
+
+	public function test_group_timespans_by_collection_empty_input() {
+		$this->assertCount( 0, $this->make_collection()->group_timespans_by_collection( new \Timespan\Collection() ) );
+	}
+
 
 	/**
 	 * Don't change things here (test dependencies).

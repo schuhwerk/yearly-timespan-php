@@ -64,19 +64,23 @@ class Named_Timespan extends Timespan {
 	}
 
 	/**
-	 * Undocumented function
+	 * SQL condition for rows whose span (two date columns) overlaps $start to $end.
 	 *
-	 * @param [type] $start_column
-	 * @param [type] $end_column
-	 * @param DateTimeInterface $start default is the start date of the current instance.
-	 * @param DateTimeInterface $end default is the end date of the current instance.
-	 * @return void
+	 * @param string                 $start_column Column with the start date (letters, digits, `_` and `.` only).
+	 * @param string                 $end_column   Column with the end date (same characters).
+	 * @param DateTimeInterface|null $start Default: the start date of this instance.
+	 * @param DateTimeInterface|null $end   Default: the end date of this instance.
+	 * @return string
+	 * @throws \InvalidArgumentException For a column name with other characters.
 	 */
-	public function to_query( $start_column, $end_column, $start = '', $end = '' ) {
-		$start = ( $start ) ? $start : $this->start;
-		$end   = ( $end ) ? $end : $this->end;
-		$start = $this->start->format( 'Y-m-d' );
-		$end   = $this->end->format( 'Y-m-d' );
+	public function to_query( string $start_column, string $end_column, ?DateTimeInterface $start = null, ?DateTimeInterface $end = null ): string {
+		foreach ( [ $start_column, $end_column ] as $column ) {
+			if ( ! preg_match( '/^[A-Za-z0-9_.]+$/', $column ) ) {
+				throw new \InvalidArgumentException( 'Column names may only contain letters, digits, "_" and ".".' );
+			}
+		}
+		$start = ( $start ?? $this->start )->format( 'Y-m-d' );
+		$end   = ( $end ?? $this->end )->format( 'Y-m-d' );
 		return "$start_column <= '$end' AND $end_column >= '$start'";
 	}
 }
