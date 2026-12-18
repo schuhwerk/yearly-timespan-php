@@ -138,10 +138,10 @@ class Yearly_Timespan_Collection extends \Timespan\Collection {
 	 * that overlap the given $search_span.
 	 *
 	 * @param Timespan $search_span
-	 * @param DateTimeInterface $selected If set, the newly created spans that contain the given date will have ->selected set true.
+	 * @param DateTimeInterface|null $selected If set, the newly created spans that contain the given date will have ->selected set true.
 	 * @return \Timespan\Collection
 	 */
-	public function make_all_timespans_between( Timespan $search_span, DateTimeInterface $selected = null ) {
+	public function make_all_timespans_between( Timespan $search_span, ?DateTimeInterface $selected = null ) {
 		$output_spans       = [];
 		$more               = true;
 		$start_year_iterate = clone $search_span->start;
